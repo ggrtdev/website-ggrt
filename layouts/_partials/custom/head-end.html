@@ -1,0 +1,44 @@
+{{- /* Mermaid diagrams in the site's colors, from the variables in custom.css.
+       Hextra calls mermaid.initialize again on a light/dark switch. */ -}}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!window.mermaid) return;
+    const initialize = mermaid.initialize.bind(mermaid);
+    mermaid.initialize = (config) => {
+      const style = getComputedStyle(document.documentElement);
+      const color = (name) => style.getPropertyValue(name).trim();
+      const box = { bkg: color("--bg-elev"), border: color("--accent"), text: color("--fg") };
+      initialize({
+        ...config,
+        theme: "base",
+        themeVariables: {
+          darkMode: document.documentElement.classList.contains("dark"),
+          fontFamily: color("--font-sans"),
+          fontSize: "14px",
+          background: color("--bg"),
+          textColor: box.text,
+          lineColor: color("--fg-faint"),
+          primaryColor: box.bkg,
+          primaryBorderColor: box.border,
+          primaryTextColor: box.text,
+          secondaryColor: color("--bg-sunk"),
+          tertiaryColor: color("--bg-sunk"),
+          edgeLabelBackground: color("--bg"),
+          clusterBkg: color("--bg-sunk"),
+          clusterBorder: color("--border-strong"),
+          titleColor: color("--fg-muted"),
+          transitionLabelColor: box.text,
+          actorBkg: box.bkg,
+          actorBorder: box.border,
+          actorTextColor: box.text,
+          actorLineColor: color("--border-strong"),
+          signalColor: color("--fg-muted"),
+          signalTextColor: box.text,
+          noteBkgColor: color("--bg-sunk"),
+          noteBorderColor: color("--border-strong"),
+          noteTextColor: color("--fg-muted"),
+        },
+      });
+    };
+  });
+</script>
