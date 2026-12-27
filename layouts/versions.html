@@ -1,0 +1,16 @@
+{{ define "main" }}
+<main id="content" class="gg-versions content">
+  <h1>{{ .Title }}</h1>
+  <p>{{ .Description }}</p>
+  <ul class="gg-version-list">
+    {{- range site.Menus.version }}
+    <li>
+      <a href="{{ .URL }}">{{ .Name }}</a>
+      <span>{{ .Params.date }}</span>
+      <span>{{ .Params.note }}</span>
+    </li>
+    {{- end }}
+  </ul>
+  {{ .Content }}
+</main>
+{{ end }}

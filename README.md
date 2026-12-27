@@ -8,7 +8,8 @@ and are pulled in at build time:
 - `/docs/vX.Y/` has older minor versions.
 - `/docs/dev/` has master's docs.
 
-Pick a version at the top of the docs sidebar.
+`/docs/versions/` lists them all. The version next to the name
+in the top bar links to it.
 
 Only the latest release's docs are searchable.
 

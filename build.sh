@@ -65,7 +65,7 @@ EOF
   sections+="  '$2' = '$4:sections[1:]/'"$'\n'
 }
 
-# add_version <name> <section> <url>
+# add_version <name> <section> <url> <date> <note>
 versions=0
 add_version() {
   versions=$((versions + 1))
@@ -77,6 +77,8 @@ add_version() {
   weight = $versions
   [menu.version.params]
     section = '$2'
+    date = '$4'
+    note = '$5'
 EOF
 }
 
@@ -139,25 +141,32 @@ mount_docs "$build/docs/latest" docs "$latest" /docs/
 dev=
 if [ -n "${GGRT_DOCS:-}" ] || [ "$latest" != master ]; then dev=1; fi
 
+# commit_date <ref>
+commit_date() {
+  git -C "$git" log -1 --format=%cs "$1"
+}
+
 label=$latest
-case $latest in v*) label="${latest%.*} (latest)" ;; esac
-add_version "$label" docs /docs/
+case $latest in v*) label=${latest%.*} ;; esac
+add_version "$label" docs /docs/ "$(commit_date "$latest")" latest
 
 if [ -n "$dev" ]; then
   dev_docs=${GGRT_DOCS:-}
+  dev_date=
   if [ -z "$dev_docs" ]; then
     export_docs master dev
+    dev_date=$(commit_date master)
     dev_docs=$build/docs/dev
   fi
   mount_docs "$dev_docs" docs-dev master /docs/dev/
-  add_version 'dev (unreleased)' docs-dev /docs/dev/
+  add_version dev docs-dev /docs/dev/ "$dev_date" unreleased
 fi
 
 for tag in ${older[@]+"${older[@]}"}; do
   minor=${tag%.*}
   export_docs "$tag" "$minor"
   mount_docs "$build/docs/$minor" "docs-$minor" "$tag" "/docs/$minor/"
-  add_version "$minor" "docs-$minor" "/docs/$minor/"
+  add_version "$minor" "docs-$minor" "/docs/$minor/" "$(commit_date "$tag")" ""
 done
 
 printf '\n[permalinks.page]\n%s\n[permalinks.section]\n%s' "$permalinks" "$sections" >>"$config"
