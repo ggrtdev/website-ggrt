@@ -3,17 +3,17 @@
    tokens hang off .dark rather than prefers-color-scheme. */
 
 :root {
-  --bg: #fbfbfa;
+  --bg: #ffffff;
   --bg-elev: #ffffff;
-  --bg-sunk: #f2f2ef;
-  --fg: #16181d;
-  --fg-muted: #5c6370;
-  --fg-faint: #8a909c;
-  --border: #e4e4df;
-  --border-strong: #cfcfc8;
-  --accent: #0f9d6b;
+  --bg-sunk: #f3f5f7;
+  --fg: #111418;
+  --fg-muted: #3d4550;
+  --fg-faint: #5b6470;
+  --border: #d8dce2;
+  --border-strong: #a9b1bc;
+  --accent: #08734d;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(15, 157, 107, 0.1);
+  --accent-soft: rgba(8, 115, 77, 0.1);
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.04);
   --radius: 12px;
   --radius-sm: 8px;
@@ -23,7 +23,7 @@
   /* Hextra's primary palette, set to the accent green. */
   --primary-hue: 158deg;
   --primary-saturation: 83%;
-  --primary-lightness: 34%;
+  --primary-lightness: 27%;
   --hextra-navbar-height: 60px;
 }
 
@@ -45,6 +45,18 @@
   --primary-saturation: 64%;
   --primary-lightness: 52%;
   --hx-color-dark: #0c0e12;
+}
+
+/* Hextra's grays are too pale for text on white. */
+:root:not(.dark) {
+  --hx-color-gray-300: var(--border-strong);
+  --hx-color-gray-500: var(--fg-muted);
+  --hx-color-gray-600: var(--fg-muted);
+  --hx-color-gray-700: var(--fg);
+}
+
+:root:not(.dark) .highlight .chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf, .go) {
+  color: var(--fg-faint);
 }
 
 body {
@@ -105,42 +117,48 @@ code, kbd, pre, samp {
   color: var(--fg-faint);
 }
 
-/* Docs version chooser, pinned above the sidebar's scrolling list. */
-.gg-version {
-  display: block;
-  flex-shrink: 0;
-  padding: 1rem 1.5rem 0.5rem;
-}
-
-@media (min-width: 768px) {
-  .hextra-sidebar-container:has(.gg-version) {
-    height: calc(100vh - var(--hextra-navbar-height));
-  }
-
-  .hextra-sidebar-container:has(.gg-version) .hextra-scrollbar {
-    height: auto;
-    min-height: 0;
-  }
-}
-
-.gg-version span {
-  display: block;
-  margin-bottom: 0.35rem;
+/* The docs version, next to the name in the navbar. */
+.hextra-nav-container nav > a.gg-version {
+  margin: 0 auto 0 0.25rem;
+  padding: 0.15rem 0.6rem;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--fg-muted);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
-.gg-version select {
+.hextra-nav-container nav > a.gg-version:hover {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+
+/* The list of docs versions. */
+.gg-versions {
   width: 100%;
-  padding: 0.45rem 0.6rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--fg);
-  background: var(--bg-elev);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px 0;
+}
+
+.gg-version-list {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.gg-version-list li {
+  display: grid;
+  grid-template-columns: 6rem 8rem 1fr;
+  margin: 0;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.gg-version-list li span {
+  color: var(--fg-muted);
 }
 
 /* Docs sidebar: plain headings, and groups that fold. */
@@ -361,4 +379,54 @@ code, kbd, pre, samp {
   .gg-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---- Mermaid diagrams ---------------------------------------------- */
+
+.content svg.mermaid {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Boxes are tinted, so that they stand out from the labels on the lines. */
+svg.mermaid .node > :is(rect, polygon, path, circle, ellipse),
+svg.mermaid rect.actor {
+  fill: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  stroke: color-mix(in srgb, var(--accent) 55%, var(--bg));
+}
+
+svg.mermaid :is(.node > rect, rect.actor) {
+  rx: 8px;
+  ry: 8px;
+}
+
+svg.mermaid .edgeLabel rect {
+  fill: var(--bg);
+  stroke: none;
+}
+
+svg.mermaid :is(.edgeLabel text, .noteText) {
+  fill: var(--fg-muted);
+  font-weight: 400;
+}
+
+/* Groups are outlines, so that labels inside them blend in too. */
+svg.mermaid .cluster > rect {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-dasharray: 5 4;
+  rx: 12px;
+  ry: 12px;
+}
+
+svg.mermaid .actor-line {
+  stroke-width: 1px;
+  stroke-dasharray: 4 4;
+}
+
+svg.mermaid rect.note {
+  fill: color-mix(in srgb, var(--fg) 7%, var(--bg));
+  stroke: none;
+  rx: 6px;
+  ry: 6px;
 }
