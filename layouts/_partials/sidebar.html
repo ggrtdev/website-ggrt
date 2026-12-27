@@ -1,4 +1,5 @@
-{{- /* Hextra's sidebar (v0.13.0), plus the docs version chooser on top. */ -}}
+{{- /* Hextra's sidebar (v0.13.0), plus the docs version chooser on top
+       and "docs-nav" in place of the page tree in the docs. */ -}}
 {{- $context := .context -}}
 
 {{- $disableSidebar := .disableSidebar | default false -}}
@@ -6,6 +7,7 @@
 
 {{- $navRoot := cond (eq site.Home.Type "docs") site.Home $context.FirstSection -}}
 {{- $pageURL := $context.RelPermalink -}}
+{{- $isDocs := gt (len $navRoot.Sections) 0 -}}
 
 {{- if .context.Params.sidebar.hide -}}
   {{- $disableSidebar = true -}}
@@ -26,7 +28,17 @@
   <div class="hextra-scrollbar hx:overflow-y-auto hx:overflow-x-hidden hx:p-4 hx:grow hx:md:h-[calc(100vh-var(--hextra-navbar-height)-var(--menu-height))]">
     <ul class="hx:flex hx:flex-col hx:gap-1 hx:md:hidden">
       <!-- Nav -->
-      {{ template "sidebar-main" (dict "context" site.Home "pageURL" $pageURL "page" $context "toc" true) -}}
+      {{ if $isDocs -}}
+        {{ template "docs-nav" (dict "root" $navRoot "page" $context "toc" true) -}}
+        <li class="gg-nav-heading">More</li>
+        {{ range site.Menus.main -}}
+          {{ if not (or .Params.type .Params.icon (eq .Page $navRoot) (eq .Identifier "docs")) -}}
+            <li>{{ template "sidebar-item-link" (dict "active" false "open" false "title" .Name "link" .URL) }}</li>
+          {{ end -}}
+        {{ end -}}
+      {{ else -}}
+        {{ template "sidebar-main" (dict "context" site.Home "pageURL" $pageURL "page" $context "toc" true) -}}
+      {{ end -}}
       {{ template "sidebar-footer" }}
     </ul>
 
@@ -36,7 +48,11 @@
       {{ .context.Store.Set "enableFooterSwitches" true }}
     {{- else -}}
       <ul class="hx:flex hx:flex-col hx:gap-1 hx:max-md:hidden">
-        {{ template "sidebar-main" (dict "context" $navRoot "page" $context  "pageURL" $pageURL) }}
+        {{ if $isDocs -}}
+          {{ template "docs-nav" (dict "root" $navRoot "page" $context "toc" false) -}}
+        {{ else -}}
+          {{ template "sidebar-main" (dict "context" $navRoot "page" $context  "pageURL" $pageURL) }}
+        {{ end -}}
         {{ template "sidebar-footer" }}
       </ul>
     {{ end -}}
@@ -58,6 +74,59 @@
     </div>
   {{- end -}}
 </aside>
+
+{{- /* The docs: a heading per section with its pages under it. Front matter:
+  sidebar.top    lists the page above all headings
+  sidebar.group  folds pages with the same group under that name */ -}}
+{{- define "docs-nav" -}}
+  {{- $page := .page -}}
+  {{- $toc := .toc -}}
+  {{- $sections := where .root.Sections "Params.sidebar.exclude" "!=" true -}}
+  {{- $top := where .root.RegularPages "Params.sidebar.exclude" "!=" true -}}
+  {{- range $sections.ByWeight -}}
+    {{- $top = $top | append (where .RegularPages "Params.sidebar.top" true) -}}
+  {{- end -}}
+  {{- range $top -}}
+    {{- template "docs-nav-page" (dict "item" . "page" $page "toc" $toc) -}}
+  {{- end -}}
+  {{- range $section := $sections.ByWeight -}}
+    <li class="gg-nav-heading">{{ partial "utils/title" $section }}</li>
+    {{- $seen := slice -}}
+    {{- $items := where (union .RegularPages .Sections) "Params.sidebar.exclude" "!=" true -}}
+    {{- range $item := $items.ByWeight -}}
+      {{- $group := $item.Params.sidebar.group -}}
+      {{- if $item.Params.sidebar.top -}}
+      {{- else if not $group -}}
+        {{- template "docs-nav-page" (dict "item" $item "page" $page "toc" $toc) -}}
+      {{- else if not (in $seen $group) -}}
+        {{- $seen = $seen | append $group -}}
+        {{- $members := (where $items "Params.sidebar.group" $group).ByWeight -}}
+        {{- $open := in $members $page -}}
+        <li class="gg-nav-group {{ if $open }}open{{ end }}">
+          <button type="button" class="hextra-sidebar-collapsible-button" aria-expanded="{{ $open }}">
+            <span>{{ $group }}</span>
+            {{ template "sidebar-collapsible-button" }}
+          </button>
+          <ul>
+            {{- range $members -}}
+              {{- template "docs-nav-page" (dict "item" . "page" $page "toc" $toc) -}}
+            {{- end -}}
+          </ul>
+        </li>
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- define "docs-nav-page" -}}
+  {{- $active := eq .item .page -}}
+  <li>
+    {{- template "sidebar-item-link" (dict "active" $active "open" false "title" (partial "utils/title" .item) "link" .item.RelPermalink) -}}
+    {{- if and .toc $active (ne .item.Params.toc false) -}}
+      {{- template "sidebar-toc" (dict "page" .item) -}}
+    {{- end -}}
+  </li>
+{{- end -}}
 
 {{- define "sidebar-main" -}}
   {{ template "sidebar-tree" (dict "context" .context "level" 0 "page" .page "pageURL" .pageURL "toc" (.toc | default false)) }}

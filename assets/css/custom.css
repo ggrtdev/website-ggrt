@@ -143,6 +143,54 @@ code, kbd, pre, samp {
   cursor: pointer;
 }
 
+/* Docs sidebar: plain headings, and groups that fold. */
+.hextra-scrollbar > ul:has(> .gg-nav-heading) {
+  gap: 0;
+}
+
+.gg-nav-heading {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.gg-nav-heading:not(:first-child) {
+  margin-top: 1rem;
+}
+
+.gg-nav-group > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.gg-nav-group > button:hover {
+  color: var(--fg);
+  background: var(--bg-sunk);
+}
+
+.gg-nav-group.open > button path {
+  transform: rotate(90deg);
+}
+
+.gg-nav-group > ul {
+  display: none;
+  margin-left: 0.75rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--border);
+}
+
+.gg-nav-group.open > ul {
+  display: block;
+}
+
 /* Prose: inline code chips, accent-ruled blockquotes. */
 .content :where(:not(pre) > code) {
   background: var(--bg-sunk);
