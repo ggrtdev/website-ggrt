@@ -19,7 +19,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-repo=${GGRT_REPO:-https://github.com/roggnet/ggrt}
+repo=${GGRT_REPO:-https://github.com/ggrtdev/ggrt}
 keep=${KEEP:-3}
 build=build
 config=$build/hugo.toml

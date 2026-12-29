@@ -1,4 +1,4 @@
-module github.com/roggnet/website-ggrt
+module github.com/ggrtdev/website-ggrt
 
 go 1.21
 

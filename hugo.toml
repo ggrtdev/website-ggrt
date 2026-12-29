@@ -1,4 +1,4 @@
-baseURL = 'https://ggrt.roggnet.com/'
+baseURL = 'https://ggrt.dev/'
 locale = 'en-us'
 title = 'ggrt'
 disableKinds = ['taxonomy', 'term']
@@ -41,7 +41,7 @@ disableKinds = ['taxonomy', 'term']
   [[menu.main]]
     name = 'GitHub'
     weight = 5
-    url = 'https://github.com/roggnet/ggrt'
+    url = 'https://github.com/ggrtdev/ggrt'
     [menu.main.params]
       icon = 'github'
 

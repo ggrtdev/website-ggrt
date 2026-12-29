@@ -1,7 +1,7 @@
-# ggrt.roggnet.com
+# ggrt.dev
 
 The ggrt website: a landing page, [news](content/news/) and the docs. The
-docs live in [roggnet/ggrt](https://github.com/roggnet/ggrt/tree/master/docs)
+docs live in [ggrtdev/ggrt](https://github.com/ggrtdev/ggrt/tree/master/docs)
 and are pulled in at build time:
 
 - `/docs/` has the latest release.
