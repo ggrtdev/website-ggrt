@@ -9,7 +9,7 @@
   {{- end -}}
   {{- $repoPath := path.Join "docs" $dir .Destination -}}
   {{- if not (strings.HasPrefix $repoPath "docs/") -}}
-    {{- $repoLink = printf "https://github.com/roggnet/ggrt/blob/%s/%s" (.Page.Params.ref | default "master") $repoPath -}}
+    {{- $repoLink = printf "https://github.com/ggrtdev/ggrt/blob/%s/%s" (.Page.Params.ref | default "master") $repoPath -}}
   {{- end -}}
 {{- end -}}
 {{- if $repoLink -}}
