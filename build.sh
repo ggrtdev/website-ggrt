@@ -133,6 +133,10 @@ done
 export_docs() {
   mkdir -p "$build/docs/$2"
   git -C "$git" archive "$1" docs | tar -x -C "$build/docs/$2" --strip-components=1
+  # Releases up to v0.9 link to the old GitHub org and domain. Leave the
+  # roggnet/ Docker images: they aren't published under ggrtdev/.
+  find "$build/docs/$2" -name '*.md' -exec perl -pi -e \
+    's{github\.com/roggnet/}{github.com/ggrtdev/}g; s{ggrt\.roggnet\.com}{ggrt.dev}g' {} +
 }
 
 export_docs "$latest" latest
