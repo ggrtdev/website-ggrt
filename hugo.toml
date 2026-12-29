@@ -27,7 +27,7 @@ disableKinds = ['taxonomy', 'term']
     weight = 1
   [[menu.main]]
     name = 'dn42'
-    url = 'https://dn42.roggnet.com/'
+    url = 'https://dn42.ggrt.dev/'
     weight = 2
   [[menu.main]]
     name = 'News'
